@@ -20,8 +20,22 @@ jobs:
   test:
     needs: lint
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20, 22]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
+        with: 
+          node-version: ${{ matrix.node-version }}
+          cache: npm
       - run: npm ci
       - run: npm test
+    
+
+      # Checkpoint: Each job runs on its own fresh virtual machine. 
+      # lint and test don't share a filesystem, so the code, Node, and node_modules 
+      # from lint don't exist in test. Each job has to check out the code, set up Node, 
+      # and install dependencies itself. Nothing carries over between jobs unless you pass it explicitly, 
+      # for example with artifacts.
